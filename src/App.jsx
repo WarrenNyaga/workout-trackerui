@@ -1,5 +1,29 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "./api";
+import "./App.css";
+
+function getWeeklyStats(workouts) {
+  const cutoff = new Date();
+  cutoff.setHours(0, 0, 0, 0);
+  cutoff.setDate(cutoff.getDate() - 6);
+
+  const weekly = workouts.filter(
+    (w) => new Date(`${w.date}T00:00:00`) >= cutoff
+  );
+
+  const exercises = weekly.reduce((sum, w) => sum + w.exercises.length, 0);
+  const volume = weekly.reduce(
+    (sum, w) =>
+      sum +
+      w.exercises.reduce(
+        (exSum, ex) => exSum + ex.sets * ex.reps * ex.weight,
+        0
+      ),
+    0
+  );
+
+  return { count: weekly.length, exercises, volume: Math.round(volume) };
+}
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token") || "");
@@ -7,7 +31,12 @@ export default function App() {
   const [auth, setAuth] = useState({ username: "", email: "", password: "" });
   const [workouts, setWorkouts] = useState([]);
   const [title, setTitle] = useState("");
-  const [exercise, setExercise] = useState({ name: "", sets: 3, reps: 10, weight: 0 });
+  const [exercise, setExercise] = useState({
+    name: "",
+    sets: 3,
+    reps: 10,
+    weight: 0,
+  });
   const [error, setError] = useState("");
 
   async function loadWorkouts() {
@@ -81,104 +110,211 @@ export default function App() {
 
   if (!token) {
     return (
-      <main style={{ maxWidth: 400, margin: "3rem auto", fontFamily: "sans-serif" }}>
-        <h1>Workout Tracker</h1>
-        {error && <p style={{ color: "crimson" }}>{error}</p>}
-        <form onSubmit={handleAuth} style={{ display: "grid", gap: 10 }}>
-          {isRegister && (
-            <input
-              placeholder="Username"
-              value={auth.username}
-              onChange={(e) => setAuth({ ...auth, username: e.target.value })}
-              required
-            />
-          )}
-          <input
-            type="email"
-            placeholder="Email"
-            value={auth.email}
-            onChange={(e) => setAuth({ ...auth, email: e.target.value })}
-            required
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={auth.password}
-            onChange={(e) => setAuth({ ...auth, password: e.target.value })}
-            required
-          />
-          <button type="submit">{isRegister ? "Register" : "Login"}</button>
-        </form>
-        <button
-          onClick={() => setIsRegister(!isRegister)}
-          style={{ marginTop: 12, background: "none", border: "none", color: "#2563eb", cursor: "pointer" }}
-        >
-          {isRegister ? "Already have an account? Login" : "Need an account? Register"}
-        </button>
-      </main>
+      <div className="auth-shell">
+        <div className="auth-card">
+          <h1>Workout Tracker</h1>
+          <p className="subtitle">
+            {isRegister
+              ? "Create an account to start logging sessions."
+              : "Sign in to view your workouts and weekly stats."}
+          </p>
+          {error && <div className="error-banner">{error}</div>}
+          <form onSubmit={handleAuth} className="form-stack">
+            {isRegister && (
+              <div className="field">
+                <label>Username</label>
+                <input
+                  placeholder="warren"
+                  value={auth.username}
+                  onChange={(e) =>
+                    setAuth({ ...auth, username: e.target.value })
+                  }
+                  required
+                />
+              </div>
+            )}
+            <div className="field">
+              <label>Email</label>
+              <input
+                type="email"
+                placeholder="you@example.com"
+                value={auth.email}
+                onChange={(e) => setAuth({ ...auth, email: e.target.value })}
+                required
+              />
+            </div>
+            <div className="field">
+              <label>Password</label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                value={auth.password}
+                onChange={(e) => setAuth({ ...auth, password: e.target.value })}
+                required
+              />
+            </div>
+            <button type="submit" className="btn-primary">
+              {isRegister ? "Create Account" : "Sign In"}
+            </button>
+          </form>
+          <button
+            type="button"
+            className="btn-link"
+            onClick={() => setIsRegister(!isRegister)}
+          >
+            {isRegister
+              ? "Already have an account? Sign in"
+              : "Need an account? Register"}
+          </button>
+        </div>
+      </div>
     );
   }
 
+  const weeklyStats = getWeeklyStats(workouts);
+
   return (
-    <main style={{ maxWidth: 640, margin: "2rem auto", fontFamily: "sans-serif" }}>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h1>My Workouts</h1>
-        <button onClick={logout}>Logout</button>
+    <main className="container">
+      <header className="topbar">
+        <div>
+          <h1>My Workouts</h1>
+          <p className="topbar-sub">Last 7 days overview &amp; session log</p>
+        </div>
+        <button className="btn-ghost" onClick={logout}>
+          Logout
+        </button>
       </header>
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
 
-      <form onSubmit={handleAddWorkout} style={{ display: "grid", gap: 8, marginBottom: 24 }}>
-        <input
-          placeholder="Workout title (e.g. Push Day)"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-        />
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 8 }}>
-          <input
-            placeholder="Exercise (e.g. Bench Press)"
-            value={exercise.name}
-            onChange={(e) => setExercise({ ...exercise, name: e.target.value })}
-            required
-          />
-          <input
-            type="number"
-            placeholder="Sets"
-            value={exercise.sets}
-            onChange={(e) => setExercise({ ...exercise, sets: e.target.value })}
-          />
-          <input
-            type="number"
-            placeholder="Reps"
-            value={exercise.reps}
-            onChange={(e) => setExercise({ ...exercise, reps: e.target.value })}
-          />
-          <input
-            type="number"
-            placeholder="Weight"
-            value={exercise.weight}
-            onChange={(e) => setExercise({ ...exercise, weight: e.target.value })}
-          />
+      {error && <div className="error-banner">{error}</div>}
+
+      <section className="stats-grid" aria-label="Weekly stats">
+        <div className="stat-card">
+          <div className="stat-label">Workouts (7d)</div>
+          <div className="stat-value">{weeklyStats.count}</div>
         </div>
-        <button type="submit">Log Workout</button>
-      </form>
-
-      {workouts.map((w) => (
-        <div key={w.id} style={{ border: "1px solid #ddd", borderRadius: 8, padding: 12, marginBottom: 10 }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <strong>{w.title}</strong>
-            <span>{w.date}</span>
+        <div className="stat-card">
+          <div className="stat-label">Exercises (7d)</div>
+          <div className="stat-value">{weeklyStats.exercises}</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">Volume (kg)</div>
+          <div className="stat-value">
+            {weeklyStats.volume.toLocaleString()}
           </div>
-          <ul>
-            {w.exercises.map((ex) => (
-              <li key={ex.id}>
-                {ex.name} — {ex.sets} × {ex.reps} ({ex.weight} kg)
-              </li>
-            ))}
-          </ul>
-          <button onClick={() => handleDelete(w.id)}>Delete</button>
         </div>
-      ))}
+      </section>
+
+      <section className="panel">
+        <h2>Log a Workout</h2>
+        <form onSubmit={handleAddWorkout} className="form-stack">
+          <div className="field">
+            <label>Workout Title</label>
+            <input
+              placeholder="e.g. Push Day"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
+          <div className="exercise-row">
+            <div className="field">
+              <label>Exercise</label>
+              <input
+                placeholder="e.g. Bench Press"
+                value={exercise.name}
+                onChange={(e) =>
+                  setExercise({ ...exercise, name: e.target.value })
+                }
+                required
+              />
+            </div>
+            <div className="field">
+              <label>Sets</label>
+              <input
+                type="number"
+                min="1"
+                value={exercise.sets}
+                onChange={(e) =>
+                  setExercise({ ...exercise, sets: e.target.value })
+                }
+              />
+            </div>
+            <div className="field">
+              <label>Reps</label>
+              <input
+                type="number"
+                min="1"
+                value={exercise.reps}
+                onChange={(e) =>
+                  setExercise({ ...exercise, reps: e.target.value })
+                }
+              />
+            </div>
+            <div className="field">
+              <label>Weight (kg)</label>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                value={exercise.weight}
+                onChange={(e) =>
+                  setExercise({ ...exercise, weight: e.target.value })
+                }
+              />
+            </div>
+          </div>
+          <button type="submit" className="btn-primary">
+            + Log Workout
+          </button>
+        </form>
+      </section>
+
+      <section>
+        <h2 className="section-heading">Session History</h2>
+        {workouts.length === 0 ? (
+          <div className="empty-state">
+            No workouts logged yet. Add your first session above!
+          </div>
+        ) : (
+          workouts.map((w) => {
+            const sessionVolume = Math.round(
+              w.exercises.reduce(
+                (sum, ex) => sum + ex.sets * ex.reps * ex.weight,
+                0
+              )
+            );
+            return (
+              <article key={w.id} className="workout-card">
+                <div className="workout-header">
+                  <span className="workout-title">{w.title}</span>
+                  <span className="date-badge">{w.date}</span>
+                </div>
+                <ul className="exercise-list">
+                  {w.exercises.map((ex) => (
+                    <li key={ex.id}>
+                      <span>{ex.name}</span>
+                      <span className="exercise-meta">
+                        {ex.sets} × {ex.reps} · {ex.weight} kg
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="workout-footer">
+                  <span className="volume-tag">
+                    Session volume: {sessionVolume.toLocaleString()} kg
+                  </span>
+                  <button
+                    className="btn-danger"
+                    onClick={() => handleDelete(w.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </article>
+            );
+          })
+        )}
+      </section>
     </main>
   );
 }
