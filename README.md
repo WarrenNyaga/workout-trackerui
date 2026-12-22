@@ -1,5 +1,5 @@
 # Workout Tracker UI
-[https://github.com/WarrenNyaga/flask-workout-backend/actions/workflows/test.yml/badge.svg]
+(https://github.com/WarrenNyaga/flask-workout-backend/actions/workflows/test.yml/badge.svg).
 A clean, dark-themed React + Vite frontend for logging workouts, tracking exercises, and viewing weekly training stats—connected to a Flask + JWT backend API.
 
 **Live Demo:** [workout-trackerui.vercel.app](https://workout-trackerui.vercel.app)  
