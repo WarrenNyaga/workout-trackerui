@@ -4,6 +4,8 @@ A clean, dark-themed React + Vite frontend for logging workouts, tracking exerci
 
 **Live Demo:** [workout-trackerui.vercel.app](https://workout-trackerui.vercel.app)  
 **Backend Repo:** [flask-workout-backend](https://github.com/WarrenNyaga/flask-workout-backend)
+##Preview
+<img width="960" height="540" alt="image" src="https://github.com/user-attachments/assets/ce0fd43e-4259-4629-9098-29308c522ba2" />
 
 ## Features
 - **Authentication:** User registration and login with JWT tokens stored in `localStorage`
