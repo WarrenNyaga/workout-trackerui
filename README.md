@@ -22,8 +22,7 @@ A clean, dark-themed React + Vite frontend for logging workouts, tracking exerci
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/WarrenNyaga/workout-trackerui.git](https://github.com/WarrenNyaga/workout-trackerui.git)
-   cd workout-trackerui
+   git clone https://github.com/WarrenNyaga/workout-trackerui.git
    ```
 
 2. Install dependencies:
@@ -33,7 +32,7 @@ A clean, dark-themed React + Vite frontend for logging workouts, tracking exerci
 
 3. Create a `.env` file in the project root:
    ```env
-   VITE_API_URL=[https://flask-workout-backend.onrender.com](https://flask-workout-backend.onrender.com)
+   VITE_API_URL=https://flask-workout-backend.onrender.com
    ```
    *(Or point it to your local Flask server while developing.)*
 
